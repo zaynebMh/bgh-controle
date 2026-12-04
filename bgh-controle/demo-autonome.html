@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musée des réussites 2006 → 2046 · Visites guidées</title>
+<style>
+/* BGH — Contrôle de fiabilité d'un résultat. Thème modifiable par les variables ci-dessous. */
+:root {
+  --bghc-accent: #0e5a57;
+  --bghc-accent-clair: #e3f1ef;
+  --bghc-ok: #1c6b3f;
+  --bghc-ok-fond: #e5f4ea;
+  --bghc-alerte: #8a4b00;
+  --bghc-alerte-fond: #fff3df;
+  --bghc-erreur: #a3261d;
+  --bghc-erreur-fond: #fdeceb;
+  --bghc-texte: #1c1b19;
+  --bghc-texte-2: #5d5a54;
+  --bghc-bord: #ddd8cf;
+  --bghc-fond: #ffffff;
+  --bghc-fond-2: #f7f5f1;
+  --bghc-rayon: 10px;
+}
+
+/* ---------- widget ---------- */
+.bghc-resultat { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
+.bghc-libelle { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--bghc-texte-2); }
+.bghc-valeur { display: flex; align-items: baseline; gap: .4rem; line-height: 1; }
+.bghc-nombre { font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bghc-unite { font-size: 1.05rem; color: var(--bghc-texte-2); }
+.bghc-brut { font-size: .8rem; color: var(--bghc-texte-2); text-decoration: line-through; }
+.bghc-badge { font-size: .82rem; padding: .3rem .6rem; border-radius: 999px; max-width: 100%; }
+.bghc-resultat[data-etat="ok"] .bghc-badge,
+.bghc-resultat[data-etat="corrige"] .bghc-badge { background: var(--bghc-ok-fond); color: var(--bghc-ok); }
+.bghc-resultat[data-etat="alerte"] .bghc-badge { background: var(--bghc-alerte-fond); color: var(--bghc-alerte); }
+
+.bghc-btn {
+  font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--bghc-accent); background: var(--bghc-accent); color: #fff;
+  padding: .5rem .9rem; border-radius: 8px;
+}
+.bghc-btn:hover { filter: brightness(1.1); }
+.bghc-btn:focus-visible, .bghc-puce:focus-visible, .bghc-onglets button:focus-visible, .bghc-lien:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--bghc-accent) 45%, transparent); outline-offset: 2px;
+}
+.bghc-btn[disabled] { opacity: .45; cursor: not-allowed; }
+.bghc-verifier { margin-top: .3rem; background: transparent; color: var(--bghc-accent); }
+.bghc-verifier::before { content: "🔍 "; }
+.bghc-btn-secondaire { background: var(--bghc-fond); color: var(--bghc-accent); }
+.bghc-btn-accepter { background: var(--bghc-ok); border-color: var(--bghc-ok); }
+.bghc-btn-verifier { background: var(--bghc-fond); color: var(--bghc-alerte); border-color: var(--bghc-alerte); }
+.bghc-lien { font: inherit; background: none; border: 0; padding: 0; color: var(--bghc-accent); text-decoration: underline; cursor: pointer; }
+
+/* ---------- fenêtre ---------- */
+.bghc-dialog {
+  width: min(1040px, 96vw); max-height: 92vh; padding: 0; border: 0;
+  border-radius: 14px; color: var(--bghc-texte); background: var(--bghc-fond);
+  box-shadow: 0 24px 70px rgba(0,0,0,.35); font-family: inherit; font-size: .95rem;
+}
+.bghc-dialog::backdrop { background: rgba(14, 20, 24, .55); }
+.bghc-dialog[open] { display: flex; flex-direction: column; }
+.bghc-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.1rem 1.4rem .6rem; }
+.bghc-surtitre { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--bghc-accent); font-weight: 700; }
+.bghc-entete h2 { margin: .15rem 0 0; font-size: 1.3rem; }
+.bghc-contexte { font-weight: 400; color: var(--bghc-texte-2); font-size: 1rem; }
+.bghc-fermer { font-size: 1.6rem; line-height: 1; border: 0; background: none; cursor: pointer; color: var(--bghc-texte-2); padding: .2rem .5rem; }
+
+.bghc-entete, .bghc-onglets { flex-shrink: 0; }
+.bghc-onglets { display: flex; gap: .25rem; padding: 0 1.4rem; border-bottom: 1px solid var(--bghc-bord); overflow-x: auto; }
+.bghc-onglets button {
+  font: inherit; font-weight: 600; font-size: .9rem; white-space: nowrap; cursor: pointer;
+  background: none; border: 0; border-bottom: 3px solid transparent; padding: .65rem .8rem; color: var(--bghc-texte-2);
+}
+.bghc-onglets button[aria-selected="true"] { color: var(--bghc-accent); border-bottom-color: var(--bghc-accent); }
+.bghc-pastille { display: inline-block; min-width: 1.3em; padding: 0 .35em; border-radius: 999px; background: var(--bghc-accent); color: #fff; font-size: .75rem; text-align: center; }
+
+.bghc-corps { padding: .4rem 1.4rem 1.4rem; overflow-y: auto; }
+.bghc-corps h3 { font-size: .95rem; margin: 1.2rem 0 .5rem; }
+.bghc-regle { margin: 0; padding: .7rem .9rem; background: var(--bghc-accent-clair); border-left: 4px solid var(--bghc-accent); border-radius: 6px; }
+.bghc-formule {
+  margin: 0; padding: .8rem 1rem; background: #1d2427; color: #e8f1ef; border-radius: 8px;
+  font: .92rem/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-x: auto;
+}
+.bghc-note { color: var(--bghc-texte-2); font-size: .88rem; margin: .5rem 0; }
+.bghc-meta { color: var(--bghc-texte-2); font-size: .8rem; margin-top: .6rem; }
+.bghc-meta code, .bghc-journal code { font-size: .85em; background: var(--bghc-fond-2); padding: .05rem .3rem; border-radius: 4px; }
+.bghc-encart { padding: .7rem .9rem; border-radius: 8px; background: var(--bghc-fond-2); margin: .8rem 0; }
+.bghc-encart-ok { background: var(--bghc-ok-fond); color: var(--bghc-ok); }
+.bghc-encart-alerte { background: var(--bghc-alerte-fond); color: var(--bghc-alerte); }
+
+/* tableaux */
+.bghc-table-wrap { overflow-x: auto; border: 1px solid var(--bghc-bord); border-radius: 8px; }
+.bghc-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.bghc-table th { text-align: left; background: var(--bghc-fond-2); font-weight: 600; padding: .45rem .6rem; white-space: nowrap; }
+.bghc-table td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bghc-table td { padding: .45rem .6rem; border-top: 1px solid var(--bghc-bord); vertical-align: top; }
+.bghc-table td small { color: var(--bghc-texte-2); }
+.bghc-ligne-ignoree td { color: var(--bghc-texte-2); }
+.bghc-ligne-anomalie td { background: var(--bghc-alerte-fond); }
+.bghc-vide { font-style: italic; color: var(--bghc-erreur) !important; }
+.bghc-oui { color: var(--bghc-ok); font-weight: 600; }
+.bghc-non { color: var(--bghc-texte-2); font-weight: 600; }
+
+.bghc-tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: .12rem .45rem; border-radius: 4px; white-space: nowrap; }
+.bghc-tag-ok { background: var(--bghc-ok-fond); color: var(--bghc-ok); }
+.bghc-tag-doublon { background: #e9e4fb; color: #4a3592; }
+.bghc-tag-manquante { background: var(--bghc-erreur-fond); color: var(--bghc-erreur); }
+.bghc-tag-incoherente { background: var(--bghc-alerte-fond); color: var(--bghc-alerte); }
+
+/* rejeu */
+.bghc-puces { display: flex; flex-wrap: wrap; gap: .4rem; }
+.bghc-puce {
+  font: inherit; font-size: .85rem; cursor: pointer; padding: .4rem .75rem; border-radius: 999px;
+  border: 1px solid var(--bghc-bord); background: var(--bghc-fond); color: var(--bghc-texte);
+}
+.bghc-puce[aria-pressed="true"] { background: var(--bghc-accent); border-color: var(--bghc-accent); color: #fff; }
+
+.bghc-compare { display: grid; grid-template-columns: 1fr auto 1fr .7fr; gap: .6rem; align-items: stretch; margin: 1rem 0 .3rem; }
+.bghc-case { display: flex; flex-direction: column; gap: .15rem; padding: .8rem 1rem; border-radius: 10px; background: var(--bghc-fond-2); border: 1px solid var(--bghc-bord); }
+.bghc-case span { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--bghc-texte-2); }
+.bghc-case strong { font-size: 2.2rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.bghc-case small { color: var(--bghc-texte-2); font-size: .78rem; }
+.bghc-case-corrige { background: var(--bghc-accent-clair); border-color: var(--bghc-accent); }
+.bghc-case-corrige strong { color: var(--bghc-accent); }
+.bghc-fleche { align-self: center; font-size: 1.6rem; color: var(--bghc-texte-2); }
+
+.bghc-anomalie { border: 1px solid var(--bghc-bord); border-left: 5px solid var(--bghc-alerte); border-radius: var(--bghc-rayon); padding: .9rem 1rem; margin: .7rem 0; }
+.bghc-anomalie[data-type="doublon"] { border-left-color: #6a50c4; }
+.bghc-anomalie[data-type="manquante"] { border-left-color: var(--bghc-erreur); }
+.bghc-anomalie header { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.bghc-regle-nom { font-weight: 600; }
+.bghc-anomalie > p { margin: .55rem 0 .7rem; }
+.bghc-effet { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: .7rem 0; font-size: .88rem; }
+.bghc-effet span { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--bghc-texte-2); margin-bottom: .15rem; }
+.bghc-effet em { font-style: normal; font-size: .72rem; background: var(--bghc-alerte-fond); color: var(--bghc-alerte); padding: .05rem .35rem; border-radius: 4px; }
+
+.bghc-statut { padding: .55rem .8rem; border-radius: 8px; font-size: .86rem; margin-top: .6rem; }
+.bghc-statut-attente { background: var(--bghc-fond-2); }
+.bghc-statut-acceptee { background: var(--bghc-ok-fond); color: var(--bghc-ok); }
+.bghc-statut-a_verifier { background: var(--bghc-alerte-fond); color: var(--bghc-alerte); }
+
+.bghc-form { display: grid; gap: .3rem; margin-top: .7rem; }
+.bghc-form label { font-size: .82rem; font-weight: 600; }
+.bghc-form textarea, .bghc-form input {
+  font: inherit; font-size: .9rem; padding: .45rem .6rem; border: 1px solid var(--bghc-bord); border-radius: 6px; width: 100%; box-sizing: border-box;
+}
+.bghc-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.bghc-erreur { color: var(--bghc-erreur); font-size: .85rem; margin: .2rem 0; }
+.bghc-details { margin-top: 1rem; }
+.bghc-details summary { cursor: pointer; color: var(--bghc-accent); font-weight: 600; margin-bottom: .5rem; }
+
+@media (max-width: 680px) {
+  .bghc-compare { grid-template-columns: 1fr 1fr; }
+  .bghc-fleche { display: none; }
+  .bghc-effet { grid-template-columns: 1fr; }
+  .bghc-nombre { font-size: 2.4rem; }
+}
+
+</style>
+<style>
+  :root {
+    --encre: #1c1b19; --papier: #f4f0e8; --carte: #fffdf9; --sable: #e7dfd0; --teal: #0e5a57; --or: #b07a1f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--encre); background: var(--papier); }
+  header.musee {
+    background: #14201f; color: #f4f0e8; padding: 1.1rem clamp(1rem, 4vw, 3rem);
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+  .marque { display: flex; flex-direction: column; }
+  .marque b { font-family: Georgia, "Times New Roman", serif; font-size: 1.35rem; font-weight: 400; letter-spacing: .01em; }
+  .marque span { font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; color: #c9b88f; }
+  nav.principale { display: flex; gap: 1.2rem; font-size: .92rem; }
+  nav.principale a { color: #e9e2d2; text-decoration: none; padding-bottom: .2rem; border-bottom: 2px solid transparent; }
+  nav.principale a[aria-current] { border-bottom-color: #c9b88f; }
+  main { max-width: 1080px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem) 3rem; }
+  .fil { font-size: .82rem; color: #6b665d; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(1.7rem, 3.5vw, 2.4rem); margin: .3rem 0 1.4rem; }
+  .visite {
+    display: grid; grid-template-columns: 1.4fr 1fr; background: var(--carte); border: 1px solid var(--sable);
+    border-radius: 16px; overflow: hidden; box-shadow: 0 2px 0 var(--sable);
+  }
+  .visite-info { padding: 1.6rem 1.8rem; }
+  .salle { display: inline-block; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--or); font-weight: 700; }
+  .visite h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 1.6rem; margin: .35rem 0 .6rem; }
+  .visite p { line-height: 1.55; margin: 0 0 1rem; color: #3d3a35; }
+  .faits { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; padding: 0; margin: 0; list-style: none; font-size: .9rem; color: #57534b; }
+  .faits b { color: var(--encre); font-weight: 600; }
+  .visite-resa { padding: 1.6rem 1.8rem; background: #f8f4ec; border-left: 1px solid var(--sable); display: flex; flex-direction: column; gap: 1rem; justify-content: center; }
+  .reserver { font: inherit; font-weight: 600; padding: .7rem 1rem; border-radius: 8px; border: 0; background: var(--encre); color: #fff; cursor: pointer; }
+  .pourquoi { margin-top: 1.6rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .pourquoi div { background: var(--carte); border: 1px solid var(--sable); border-radius: 12px; padding: 1rem 1.1rem; font-size: .9rem; line-height: 1.5; }
+  .pourquoi strong { display: block; margin-bottom: .25rem; color: var(--teal); }
+  .demo-outils {
+    margin-top: 2rem; padding: .9rem 1.1rem; border: 1px dashed #b9ae99; border-radius: 10px; font-size: .85rem; color: #57534b;
+    display: flex; gap: .6rem; align-items: center; flex-wrap: wrap;
+  }
+  .demo-outils button { font: inherit; font-size: .85rem; padding: .35rem .7rem; border-radius: 6px; border: 1px solid #b9ae99; background: #fff; cursor: pointer; }
+  @media (max-width: 760px) {
+    .visite { grid-template-columns: 1fr; }
+    .visite-resa { border-left: 0; border-top: 1px solid var(--sable); }
+    .pourquoi { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="musee">
+  <div class="marque"><span>Musée des réussites de l'Humanité</span><b>2006 → 2046</b></div>
+  <nav class="principale" aria-label="Navigation principale">
+    <a href="#">Salles</a><a href="#">Collections</a><a href="#" aria-current="page">Visites guidées</a><a href="#">Expositions</a>
+  </nav>
+</header>
+
+<main>
+  <div class="fil">Visites guidées › Salle 2031</div>
+  <h1>Réserver une visite guidée</h1>
+
+  <article class="visite">
+    <div class="visite-info">
+      <span class="salle">Salle 2031 · Santé</span>
+      <h2>L'atelier à vaccins de quartier</h2>
+      <p>De l'ARN messager de 2020 aux ateliers de quartier qui produisent un vaccin en quelques jours : une visite de 45 minutes avec une médiatrice, accessible dès 10 ans.</p>
+      <ul class="faits">
+        <li><b>Samedi 5 décembre · 15 h 00</b></li>
+        <li>Durée <b>45 min</b></li>
+        <li>Capacité <b>30 personnes</b></li>
+        <li>Accessible <b>fauteuil, boucle magnétique</b></li>
+      </ul>
+    </div>
+    <div class="visite-resa">
+      <!-- Le résultat contrôlé : le module remplace le contenu de cet élément -->
+      <div id="places-libres">Chargement…</div>
+      <button class="reserver" type="button" id="reserver">Réserver pour 2 personnes</button>
+    </div>
+  </article>
+
+  <section class="pourquoi" aria-label="Pourquoi vérifier ce chiffre">
+    <div><strong>1 · D'où vient ce chiffre ?</strong>Le bouton « Vérifier ce chiffre » montre la règle de calcul, le calcul détaillé et chaque réservation prise en compte.</div>
+    <div><strong>2 · Et si une donnée est fausse ?</strong>Rejouez un doublon, une donnée manquante ou incohérente : le résultat initial et le résultat corrigé sont comparés côte à côte.</div>
+    <div><strong>3 · Qui a décidé quoi ?</strong>Acceptez la correction ou laissez-la à vérifier, avec un motif. Chaque décision reste dans le journal.</div>
+  </section>
+
+  <div class="demo-outils">
+    <span>Outils de démonstration :</span>
+    <button type="button" id="demo-reset">Remettre la démo à zéro</button>
+    <span>Le journal est conservé dans ce navigateur.</span>
+  </div>
+</main>
+
+<script>
+/*!
+ * BGH — Contrôle de fiabilité d'un résultat affiché
+ * Défi BGH, Nuit de l'Info 2026 (hub de Castres)
+ *
+ * Module autonome, sans dépendance, licence libre (MIT).
+ * Depuis un résultat affiché, l'utilisateur peut :
+ *   1. consulter les données sources et la règle de calcul ;
+ *   2. rejouer un cas d'anomalie (doublon, donnée manquante, incohérente)
+ *      et comparer le résultat initial au résultat estimé après correction ;
+ *   3. accepter la correction ou laisser l'anomalie à vérifier, avec un motif.
+ *      Chaque décision est conservée dans un journal en ajout seul.
+ *
+ * Utilisation : var ctrl = BGHControle.attacher('#mon-resultat', config);
+ * Voir INTEGRATION.md pour la description de la configuration.
+ */
+(function (global) {
+  'use strict';
+
+  var TYPES = {
+    doublon:     { libelle: 'Donnée en double',   court: 'Doublon' },
+    manquante:   { libelle: 'Donnée manquante',   court: 'Manquante' },
+    incoherente: { libelle: 'Donnée incohérente', court: 'Incohérente' }
+  };
+
+  var DECISIONS = {
+    acceptee:   'Correction acceptée',
+    a_verifier: 'Laissée à vérifier'
+  };
+
+  /* ---------- utilitaires ---------- */
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // Empreinte FNV-1a 32 bits : identifie la version exacte des données sur laquelle porte une décision.
+  function empreinte(obj) {
+    var s = JSON.stringify(obj), h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return ('00000000' + h.toString(16)).slice(-8);
+  }
+
+  function signe(n) {
+    if (n > 0) return '+' + n;
+    if (n < 0) return '−' + Math.abs(n);
+    return '0';
+  }
+
+  function fmtDate(iso) {
+    try {
+      return new Date(iso).toLocaleString('fr-FR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    } catch (e) { return iso; }
+  }
+
+  function pluriel(n, mot) { return n + ' ' + mot + (Math.abs(n) > 1 ? 's' : ''); }
+
+  function stockage(cle) {
+    var memoire = [];
+    return {
+      lire: function () {
+        try {
+          var v = global.localStorage && global.localStorage.getItem(cle);
+          if (v) return JSON.parse(v);
+        } catch (e) { /* stockage indisponible : on garde la mémoire */ }
+        return memoire.slice();
+      },
+      ecrire: function (j) {
+        memoire = j.slice();
+        try { global.localStorage && global.localStorage.setItem(cle, JSON.stringify(j)); } catch (e) { /* idem */ }
+      }
+    };
+  }
+
+  function telecharger(nom, contenu, type) {
+    var blob = new Blob([contenu], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  /* ---------- module ---------- */
+
+  function attacher(cible, cfg) {
+    if (typeof cible === 'string') cible = document.querySelector(cible);
+    if (!cible) throw new Error('BGHControle : élément cible introuvable');
+
+    var unite = cfg.unite || '';
+    var cleLigne = cfg.cleLigne || function (r) { return r.id; };
+    var store = stockage('bgh-controle:' + cfg.id);
+    var journal = store.lire();
+    var etat = { onglet: 'preuve', scenario: 'reel', formOuvert: {}, erreur: {} };
+
+    function uniteDe(n) {
+      if (!unite) return '';
+      return Math.abs(n) > 1 && cfg.unitePluriel !== false ? (cfg.unitePluriel || unite) : (cfg.uniteSingulier || unite);
+    }
+
+    function lignesScenario(id) {
+      var base = cfg.lignes().map(function (r) { return Object.assign({}, r); });
+      if (id === 'reel') return base;
+      var sc = (cfg.scenarios || []).filter(function (s) { return s.id === id; })[0];
+      return sc ? sc.lignes(base) : base;
+    }
+
+    function libelleScenario(id) {
+      if (id === 'reel') return cfg.libelleReel || 'Données actuelles';
+      var sc = (cfg.scenarios || []).filter(function (s) { return s.id === id; })[0];
+      return sc ? sc.libelle : id;
+    }
+
+    function modeDe(id) { return id === 'reel' ? 'reel' : 'simulation:' + id; }
+
+    // Calcule le résultat, détecte les anomalies et mesure l'effet de chaque correction.
+    function analyser(rows) {
+      var initial = cfg.calculer(rows);
+      var anomalies = [];
+      (cfg.controles || []).forEach(function (ctrl) {
+        (ctrl.detecter(rows) || []).forEach(function (a) {
+          var apres = cfg.calculer(a.corriger(rows));
+          anomalies.push({
+            cle: ctrl.id + ':' + a.lignes.slice().sort().join('+'),
+            controle: ctrl.id,
+            type: ctrl.type,
+            regle: ctrl.libelle,
+            lignes: a.lignes,
+            explication: a.explication,
+            correction: a.correction,
+            estimation: !!a.estimation,
+            corriger: a.corriger,
+            avant: initial.valeur,
+            apresSeule: apres.valeur,
+            effet: apres.valeur - initial.valeur
+          });
+        });
+      });
+      var toutCorrige = anomalies.reduce(function (r, x) { return x.corriger(r); }, rows);
+      return {
+        rows: rows,
+        initial: initial,
+        anomalies: anomalies,
+        corrige: cfg.calculer(toutCorrige),
+        estimation: anomalies.some(function (x) { return x.estimation; }),
+        empreinte: empreinte(rows)
+      };
+    }
+
+    function derniereDecision(mode, cleA) {
+      for (var i = journal.length - 1; i >= 0; i--) {
+        if (journal[i].mode === mode && journal[i].anomalie === cleA) return journal[i];
+      }
+      return null;
+    }
+
+    // Valeur officielle : valeur calculée + corrections acceptées sur les données réelles.
+    function officiel() {
+      var a = analyser(lignesScenario('reel'));
+      var acceptees = [], aVerifier = [], sansDecision = [];
+      a.anomalies.forEach(function (x) {
+        var d = derniereDecision('reel', x.cle);
+        if (!d) sansDecision.push(x);
+        else if (d.decision === 'acceptee') acceptees.push(x);
+        else aVerifier.push({ anomalie: x, decision: d });
+      });
+      var rows = acceptees.reduce(function (r, x) { return x.corriger(r); }, a.rows);
+      var calc = acceptees.length ? cfg.calculer(rows) : a.initial;
+      return { analyse: a, valeur: calc.valeur, calcul: calc, acceptees: acceptees, aVerifier: aVerifier, sansDecision: sansDecision };
+    }
+
+    /* ---------- widget affiché dans l'application ---------- */
+
+    function rendreWidget() {
+      var o = officiel(), a = o.analyse;
+      var etatW, badge;
+      if (!a.anomalies.length) {
+        etatW = 'ok';
+        badge = '✓ Contrôlé : aucune anomalie détectée';
+      } else if (o.sansDecision.length) {
+        etatW = 'alerte';
+        badge = '⚠ ' + pluriel(o.sansDecision.length, 'anomalie') + ' détectée' + (o.sansDecision.length > 1 ? 's' : '') +
+          ' · valeur probable : ' + a.corrige.valeur;
+      } else if (o.aVerifier.length) {
+        etatW = 'alerte';
+        badge = '⚠ À vérifier · valeur probable : ' + a.corrige.valeur +
+          ' · motif : « ' + esc(o.aVerifier[o.aVerifier.length - 1].decision.motif) + ' »';
+      } else {
+        etatW = 'corrige';
+        badge = '✓ Corrigé (' + a.initial.valeur + ' → ' + o.valeur + ') · voir le journal';
+      }
+
+      cible.innerHTML =
+        '<div class="bghc-resultat" data-etat="' + etatW + '">' +
+          '<div class="bghc-libelle">' + esc(cfg.titre) + '</div>' +
+          '<div class="bghc-valeur"><span class="bghc-nombre" data-test="valeur">' + esc(o.valeur) + '</span>' +
+          ' <span class="bghc-unite">' + esc(uniteDe(o.valeur)) + '</span></div>' +
+          (o.acceptees.length ? '<div class="bghc-brut">Valeur brute calculée : ' + esc(a.initial.valeur) + '</div>' : '') +
+          '<div class="bghc-badge" data-test="badge">' + badge + '</div>' +
+          '<button type="button" class="bghc-btn bghc-verifier">Vérifier ce chiffre</button>' +
+        '</div>';
+      cible.querySelector('.bghc-verifier').addEventListener('click', ouvrir);
+    }
+
+    /* ---------- fenêtre de contrôle ---------- */
+
+    var dlg = document.createElement('dialog');
+    dlg.className = 'bghc-dialog';
+    dlg.setAttribute('aria-label', 'Contrôle du résultat : ' + cfg.titre);
+    document.body.appendChild(dlg);
+
+    function ouvrir() {
+      etat.onglet = 'preuve';
+      rendreDialog();
+      if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); }
+      else dlg.setAttribute('open', '');
+    }
+
+    function fermer() {
+      if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+    }
+
+    function rendreDialog() {
+      var onglets = [
+        ['preuve', '1 · D\'où vient ce chiffre'],
+        ['rejeu', '2 · Anomalies et correction'],
+        ['journal', '3 · Journal des décisions']
+      ];
+      var corps = etat.onglet === 'preuve' ? vuePreuve() : etat.onglet === 'rejeu' ? vueRejeu() : vueJournal();
+      dlg.innerHTML =
+        '<div class="bghc-entete">' +
+          '<div><div class="bghc-surtitre">Peut-on se fier à ce chiffre ?</div>' +
+          '<h2>' + esc(cfg.titre) + (cfg.contexte ? ' <span class="bghc-contexte">· ' + esc(cfg.contexte) + '</span>' : '') + '</h2></div>' +
+          '<button type="button" class="bghc-fermer" data-action="fermer" aria-label="Fermer">×</button>' +
+        '</div>' +
+        '<nav class="bghc-onglets" role="tablist">' +
+          onglets.map(function (o) {
+            return '<button type="button" role="tab" aria-selected="' + (etat.onglet === o[0]) + '" data-action="onglet" data-onglet="' + o[0] + '">' + o[1] +
+              (o[0] === 'journal' && journal.length ? ' <span class="bghc-pastille">' + journal.length + '</span>' : '') + '</button>';
+          }).join('') +
+        '</nav>' +
+        '<div class="bghc-corps">' + corps + '</div>';
+    }
+
+    function tableLignes(rows, analyse, calcul, seulement) {
+      var cols = cfg.colonnes;
+      var parLigne = {};
+      analyse.anomalies.forEach(function (x) {
+        x.lignes.forEach(function (id) { (parLigne[id] = parLigne[id] || []).push(x); });
+      });
+      var liste = seulement ? rows.filter(function (r) { return seulement.indexOf(cleLigne(r)) >= 0; }) : rows;
+      return '<div class="bghc-table-wrap"><table class="bghc-table"><thead><tr>' +
+        cols.map(function (c) { return '<th>' + esc(c.libelle) + '</th>'; }).join('') +
+        '<th>Compté ?</th><th>Contrôle</th></tr></thead><tbody>' +
+        liste.map(function (r) {
+          var id = cleLigne(r);
+          var c = calcul.compte[id] || { compte: false, raison: '' };
+          var anos = parLigne[id] || [];
+          return '<tr class="' + (anos.length ? 'bghc-ligne-anomalie' : '') + (c.compte ? '' : ' bghc-ligne-ignoree') + '">' +
+            cols.map(function (col) {
+              var v = r[col.cle];
+              var aff = col.format ? col.format(v, r) : v;
+              var vide = v == null || v === '';
+              return '<td' + (vide ? ' class="bghc-vide"' : '') + '>' + (vide ? '(vide)' : esc(aff)) + '</td>';
+            }).join('') +
+            '<td>' + (c.compte ? '<span class="bghc-oui">oui</span>' : '<span class="bghc-non">non</span>') +
+              (c.raison ? ' <small>' + esc(c.raison) + '</small>' : '') + '</td>' +
+            '<td>' + (anos.length ? anos.map(function (x) {
+              return '<span class="bghc-tag bghc-tag-' + x.type + '">' + TYPES[x.type].court + '</span>';
+            }).join(' ') : '<span class="bghc-tag bghc-tag-ok">RAS</span>') + '</td>' +
+          '</tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    }
+
+    function vuePreuve() {
+      var o = officiel(), a = o.analyse;
+      var now = new Date().toISOString();
+      return '<section>' +
+        '<h3>Règle de calcul</h3>' +
+        '<p class="bghc-regle">' + esc(cfg.regle) + '</p>' +
+        '<h3>Calcul de la valeur affichée</h3>' +
+        '<pre class="bghc-formule" data-test="formule">' + esc(a.initial.detail) + '</pre>' +
+        (o.acceptees.length ?
+          '<p class="bghc-note">Des corrections ont été acceptées (voir le journal). Calcul après corrections :</p>' +
+          '<pre class="bghc-formule">' + esc(o.calcul.detail) + '</pre>' : '') +
+        (a.anomalies.length ?
+          '<div class="bghc-encart bghc-encart-alerte">Le contrôle signale ' + pluriel(a.anomalies.length, 'anomalie') +
+          ' dans ces données. Valeur probable après correction : <strong>' + esc(a.corrige.valeur) + '</strong>' +
+          (a.estimation ? ' (estimation)' : '') + '. ' +
+          '<button type="button" class="bghc-lien" data-action="onglet" data-onglet="rejeu">Voir le détail →</button></div>' :
+          '<div class="bghc-encart bghc-encart-ok">Aucune anomalie détectée dans ces données.</div>') +
+        '<h3>Données sources (' + a.rows.length + ' lignes)</h3>' +
+        tableLignes(a.rows, a, a.initial) +
+        '<p class="bghc-meta">Sources : ' + esc(cfg.sources || '') +
+        '<br>Empreinte des données : <code>' + a.empreinte + '</code> · lues le ' + esc(fmtDate(now)) + '</p>' +
+      '</section>';
+    }
+
+    function vueRejeu() {
+      var rows = lignesScenario(etat.scenario);
+      var a = analyser(rows);
+      var mode = modeDe(etat.scenario);
+      var simulation = etat.scenario !== 'reel';
+      var ecart = a.corrige.valeur - a.initial.valeur;
+      var sc = (cfg.scenarios || []).filter(function (s) { return s.id === etat.scenario; })[0];
+
+      var puces = [{ id: 'reel', libelle: libelleScenario('reel') }].concat(cfg.scenarios || []).map(function (s) {
+        return '<button type="button" class="bghc-puce" aria-pressed="' + (etat.scenario === s.id) + '" data-action="scenario" data-scenario="' + esc(s.id) + '">' +
+          (s.id === 'reel' ? '● ' : '▶ Rejouer : ') + esc(s.libelle) + '</button>';
+      }).join('');
+
+      return '<section>' +
+        '<h3>Choisir le cas à rejouer</h3>' +
+        '<div class="bghc-puces">' + puces + '</div>' +
+        '<p class="bghc-note">' + (simulation
+          ? '<strong>Simulation.</strong> ' + esc(sc && sc.description || '') + ' Les décisions prises ici sont enregistrées dans le journal comme simulation et ne modifient pas le chiffre affiché.'
+          : 'Données réelles utilisées par l\'application. Une décision prise ici s\'applique au chiffre affiché.') + '</p>' +
+
+        '<div class="bghc-compare" data-test="comparaison">' +
+          '<div class="bghc-case"><span>Résultat initial</span><strong data-test="initial">' + esc(a.initial.valeur) + '</strong><small>calculé sur les données telles quelles</small></div>' +
+          '<div class="bghc-fleche" aria-hidden="true">→</div>' +
+          '<div class="bghc-case bghc-case-corrige"><span>Résultat estimé après correction</span><strong data-test="corrige">' + esc(a.corrige.valeur) + '</strong><small>' +
+            (a.anomalies.length ? 'si toutes les corrections proposées sont appliquées' : 'identique : rien à corriger') + '</small></div>' +
+          '<div class="bghc-case bghc-case-ecart"><span>Écart</span><strong data-test="ecart">' + signe(ecart) + '</strong><small>' + esc(uniteDe(ecart) || '') + '</small></div>' +
+        '</div>' +
+        (a.estimation ? '<p class="bghc-note">* Une partie de la correction repose sur une estimation (voir le détail de chaque anomalie).</p>' : '') +
+
+        '<h3>Anomalies détectées (' + a.anomalies.length + ')</h3>' +
+        (a.anomalies.length ? a.anomalies.map(function (x) { return carteAnomalie(x, a, mode, simulation); }).join('')
+          : '<div class="bghc-encart bghc-encart-ok">Aucune anomalie : le résultat peut être utilisé tel quel.</div>') +
+
+        '<details class="bghc-details"><summary>Voir toutes les données de ce cas (' + a.rows.length + ' lignes)</summary>' +
+          tableLignes(a.rows, a, a.initial) +
+          '<p class="bghc-meta">Empreinte des données : <code>' + a.empreinte + '</code></p></details>' +
+      '</section>';
+    }
+
+    function carteAnomalie(x, a, mode, simulation) {
+      var d = derniereDecision(mode, x.cle);
+      var formVisible = !d || etat.formOuvert[mode + '|' + x.cle];
+      var idForm = 'f-' + empreinte(mode + x.cle);
+      var err = etat.erreur[mode + '|' + x.cle];
+
+      var statut = d
+        ? '<div class="bghc-statut bghc-statut-' + d.decision + '">' +
+            '<strong>' + DECISIONS[d.decision] + '</strong> le ' + esc(fmtDate(d.horodatage)) + ' par ' + esc(d.par) +
+            '<br>Motif : « ' + esc(d.motif) + ' »' +
+            (!formVisible ? ' <button type="button" class="bghc-lien" data-action="reviser" data-cle="' + esc(x.cle) + '">Revoir la décision</button>' : '') +
+          '</div>'
+        : '<div class="bghc-statut bghc-statut-attente"><strong>En attente de décision</strong></div>';
+
+      var form = formVisible
+        ? '<form class="bghc-form" data-cle="' + esc(x.cle) + '" novalidate>' +
+            '<label for="' + idForm + '-m">Motif de votre décision <span aria-hidden="true">*</span></label>' +
+            '<textarea id="' + idForm + '-m" name="motif" rows="2" required placeholder="Ex. : doublon confirmé avec la visiteuse par téléphone"></textarea>' +
+            '<label for="' + idForm + '-p">Décidé par <span aria-hidden="true">*</span></label>' +
+            '<input id="' + idForm + '-p" name="par" required value="' + esc(cfg.utilisateur || '') + '" placeholder="Votre nom ou rôle">' +
+            (err ? '<p class="bghc-erreur" role="alert">' + esc(err) + '</p>' : '') +
+            '<div class="bghc-actions">' +
+              '<button type="submit" class="bghc-btn bghc-btn-accepter" data-decision="acceptee">✓ Accepter la correction (' + esc(x.avant) + ' → ' + esc(x.apresSeule) + ')</button>' +
+              '<button type="submit" class="bghc-btn bghc-btn-verifier" data-decision="a_verifier">⚠ Laisser à vérifier</button>' +
+            '</div>' +
+          '</form>'
+        : '';
+
+      return '<article class="bghc-anomalie" data-type="' + x.type + '">' +
+        '<header><span class="bghc-tag bghc-tag-' + x.type + '">' + TYPES[x.type].libelle + '</span> ' +
+          '<span class="bghc-regle-nom">' + esc(x.regle) + '</span></header>' +
+        '<p>' + esc(x.explication) + '</p>' +
+        tableLignes(a.rows, a, a.initial, x.lignes) +
+        '<div class="bghc-effet"><div><span>Correction proposée</span>' + esc(x.correction) + '</div>' +
+          '<div><span>Effet de cette correction seule</span><strong>' + esc(x.avant) + ' → ' + esc(x.apresSeule) + '</strong> (' + signe(x.effet) + ' ' + esc(uniteDe(x.effet)) + ')' +
+          (x.estimation ? ' <em>estimation</em>' : '') + '</div></div>' +
+        statut + form +
+      '</article>';
+    }
+
+    function vueJournal() {
+      var lignes = journal.slice().reverse();
+      return '<section>' +
+        '<p class="bghc-note">Le journal est en <strong>ajout seul</strong> : revoir une décision ajoute une ligne, l\'ancienne reste visible. ' +
+        'L\'empreinte identifie la version exacte des données sur laquelle la décision a été prise.</p>' +
+        '<div class="bghc-actions">' +
+          '<button type="button" class="bghc-btn bghc-btn-secondaire" data-action="export-json"' + (journal.length ? '' : ' disabled') + '>Exporter en JSON</button>' +
+          '<button type="button" class="bghc-btn bghc-btn-secondaire" data-action="export-csv"' + (journal.length ? '' : ' disabled') + '>Exporter en CSV</button>' +
+        '</div>' +
+        (lignes.length ?
+          '<div class="bghc-table-wrap"><table class="bghc-table bghc-journal" data-test="journal"><thead><tr>' +
+            '<th>Date</th><th>Cas</th><th>Anomalie</th><th>Décision</th><th>Motif</th><th>Par</th><th>Valeur avant → après</th><th>Empreinte</th>' +
+          '</tr></thead><tbody>' +
+          lignes.map(function (e) {
+            return '<tr>' +
+              '<td>' + esc(fmtDate(e.horodatage)) + '</td>' +
+              '<td>' + (e.mode === 'reel' ? 'Réel' : 'Simulation<br><small>' + esc(e.scenario) + '</small>') + '</td>' +
+              '<td><span class="bghc-tag bghc-tag-' + esc(e.type) + '">' + esc(TYPES[e.type] ? TYPES[e.type].court : e.type) + '</span><br><small>' + esc(e.lignes.join(', ')) + '</small></td>' +
+              '<td>' + esc(DECISIONS[e.decision]) + '</td>' +
+              '<td>' + esc(e.motif) + '</td>' +
+              '<td>' + esc(e.par) + '</td>' +
+              '<td>' + esc(e.valeurAvant) + ' → ' + esc(e.valeurApres) + '</td>' +
+              '<td><code>' + esc(e.empreinte) + '</code></td>' +
+            '</tr>';
+          }).join('') + '</tbody></table></div>'
+          : '<div class="bghc-encart">Aucune décision enregistrée pour le moment.</div>') +
+      '</section>';
+    }
+
+    /* ---------- décisions ---------- */
+
+    function decider(cleA, decision, motif, par) {
+      var mode = modeDe(etat.scenario);
+      var k = mode + '|' + cleA;
+      motif = (motif || '').trim(); par = (par || '').trim();
+      if (motif.length < 5) { etat.erreur[k] = 'Indiquez un motif (5 caractères minimum) : il doit rester consultable.'; rendreDialog(); return; }
+      if (!par) { etat.erreur[k] = 'Indiquez qui prend la décision.'; rendreDialog(); return; }
+
+      var a = analyser(lignesScenario(etat.scenario));
+      var x = a.anomalies.filter(function (y) { return y.cle === cleA; })[0];
+      if (!x) return;
+
+      var avant, apres;
+      if (mode === 'reel') {
+        avant = officiel().valeur;
+      } else {
+        avant = a.initial.valeur;
+        apres = decision === 'acceptee' ? x.apresSeule : a.initial.valeur;
+      }
+
+      var entree = {
+        id: 'D-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+        horodatage: new Date().toISOString(),
+        resultat: cfg.id,
+        resultatLibelle: cfg.titre,
+        mode: mode,
+        scenario: libelleScenario(etat.scenario),
+        anomalie: x.cle,
+        type: x.type,
+        regle: x.regle,
+        lignes: x.lignes.slice(),
+        explication: x.explication,
+        correction: x.correction,
+        estimation: x.estimation,
+        valeurInitiale: x.avant,
+        valeurProposee: x.apresSeule,
+        decision: decision,
+        motif: motif,
+        par: par,
+        empreinte: a.empreinte,
+        valeurAvant: avant,
+        valeurApres: apres
+      };
+      journal.push(entree);
+      if (mode === 'reel') entree.valeurApres = officiel().valeur;
+      store.ecrire(journal);
+
+      delete etat.formOuvert[k];
+      delete etat.erreur[k];
+      rendreDialog();
+      rendreWidget();
+      if (typeof cfg.onDecision === 'function') {
+        try { cfg.onDecision(Object.assign({}, entree)); } catch (e) { console.error('BGHControle onDecision :', e); }
+      }
+    }
+
+    /* ---------- événements ---------- */
+
+    var dernierBoutonDecision = null;
+
+    dlg.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-action],[data-decision]');
+      if (!b) { if (ev.target === dlg) fermer(); return; }
+      if (b.hasAttribute('data-decision')) { dernierBoutonDecision = b.getAttribute('data-decision'); return; }
+      var act = b.getAttribute('data-action');
+      if (act === 'fermer') fermer();
+      else if (act === 'onglet') { etat.onglet = b.getAttribute('data-onglet'); rendreDialog(); }
+      else if (act === 'scenario') { etat.scenario = b.getAttribute('data-scenario'); rendreDialog(); }
+      else if (act === 'reviser') { etat.formOuvert[modeDe(etat.scenario) + '|' + b.getAttribute('data-cle')] = true; rendreDialog(); }
+      else if (act === 'export-json') telecharger('journal-' + cfg.id + '.json', JSON.stringify(journal, null, 2), 'application/json');
+      else if (act === 'export-csv') telecharger('journal-' + cfg.id + '.csv', versCsv(journal), 'text/csv;charset=utf-8');
+    });
+
+    dlg.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = ev.target;
+      var decision = (ev.submitter && ev.submitter.getAttribute('data-decision')) || dernierBoutonDecision || 'a_verifier';
+      decider(f.getAttribute('data-cle'), decision, f.elements.motif.value, f.elements.par.value);
+    });
+
+    function versCsv(j) {
+      var cols = ['id', 'horodatage', 'resultat', 'mode', 'scenario', 'type', 'regle', 'lignes', 'correction', 'estimation',
+        'valeurInitiale', 'valeurProposee', 'decision', 'motif', 'par', 'valeurAvant', 'valeurApres', 'empreinte'];
+      var q = function (v) { v = Array.isArray(v) ? v.join(' ') : v; return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+      return '﻿' + cols.join(';') + '\n' + j.map(function (e) { return cols.map(function (c) { return q(e[c]); }).join(';'); }).join('\n');
+    }
+
+    rendreWidget();
+
+    return {
+      rafraichir: function () { rendreWidget(); if (dlg.open) rendreDialog(); },
+      ouvrir: ouvrir,
+      fermer: fermer,
+      journal: function () { return journal.slice(); },
+      analyser: function (scenario) { var a = analyser(lignesScenario(scenario || 'reel')); return { initial: a.initial.valeur, corrige: a.corrige.valeur, anomalies: a.anomalies.length, empreinte: a.empreinte }; },
+      valeurAffichee: function () { return officiel().valeur; },
+      // Réservé à la démo : un vrai journal d'audit ne s'efface pas.
+      reinitialiserJournal: function () { journal = []; store.ecrire(journal); etat.formOuvert = {}; etat.erreur = {}; this.rafraichir(); }
+    };
+  }
+
+  global.BGHControle = { attacher: attacher, TYPES: TYPES, empreinte: empreinte };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/*
+ * Adaptateur métier : « places libres d'une visite guidée » du musée.
+ * C'est le seul fichier à adapter à votre application : remplacez lireReservations()
+ * par la lecture de vos vraies données (API, base, état de votre front).
+ */
+(function (global) {
+  'use strict';
+
+  var CRENEAU = {
+    id: 'VG-2026-12-05-15H',
+    libelle: 'Samedi 5 décembre · 15 h 00',
+    capacite: 30
+  };
+
+  // --- Données de démonstration (à remplacer par vos données) ---------------
+  var RESERVATIONS = [
+    { ref: 'R-1039', creneau: CRENEAU.id, visiteur: 'Camille Dubreuil', email: 'camille.dubreuil@exemple.fr', personnes: 4, billets: 4, statut: 'confirmée', canal: 'site web', creeLe: '2026-12-02T10:14:03' },
+    { ref: 'R-1040', creneau: CRENEAU.id, visiteur: 'Yanis Roux',       email: 'y.roux@exemple.fr',          personnes: 2, billets: 2, statut: 'confirmée', canal: 'site web', creeLe: '2026-12-02T14:40:51' },
+    { ref: 'R-1041', creneau: CRENEAU.id, visiteur: 'Famille Ndiaye',   email: 'ndiaye.famille@exemple.fr',  personnes: 3, billets: 3, statut: 'confirmée', canal: 'site web', creeLe: '2026-12-02T19:03:27' },
+    { ref: 'R-1043', creneau: CRENEAU.id, visiteur: 'Inès Moreau',      email: 'ines.moreau@exemple.fr',     personnes: 3, billets: 0, statut: 'annulée',   canal: 'site web', creeLe: '2026-12-03T08:55:10' },
+    { ref: 'R-1044', creneau: CRENEAU.id, visiteur: 'Lucas Bernard',    email: 'lucas.b@exemple.fr',         personnes: 2, billets: 2, statut: 'confirmée', canal: 'guichet',  creeLe: '2026-12-03T11:21:46' },
+    { ref: 'R-1046', creneau: CRENEAU.id, visiteur: 'Club des aînés',   email: 'club.aines@exemple.fr',      personnes: 5, billets: 5, statut: 'confirmée', canal: 'téléphone', creeLe: '2026-12-03T16:02:00' },
+    // Double envoi du formulaire : même visiteuse, 3 secondes d'écart, aucun billet émis pour la seconde ligne.
+    { ref: 'R-1047', creneau: CRENEAU.id, visiteur: 'Sofia Almeida',    email: 'sofia.almeida@exemple.fr',   personnes: 1, billets: 1, statut: 'confirmée', canal: 'site web', creeLe: '2026-12-03T21:07:42' },
+    { ref: 'R-1048', creneau: CRENEAU.id, visiteur: 'Sofia Almeida',    email: 'sofia.almeida@exemple.fr',   personnes: 1, billets: 0, statut: 'confirmée', canal: 'site web', creeLe: '2026-12-03T21:07:45' }
+  ];
+
+  function lireReservations() { return RESERVATIONS; }
+
+  // --- Règle de calcul : exactement celle de l'application -------------------
+  // Comportement actuel de l'app : une valeur vide compte pour 0 personne (Number(null) || 0).
+  function calculer(rows) {
+    var cap = CRENEAU.capacite, somme = 0, termes = [], compte = {};
+    rows.forEach(function (r) {
+      if (r.creneau !== CRENEAU.id) { compte[r.ref] = { compte: false, raison: 'autre créneau' }; return; }
+      if (r.statut !== 'confirmée') { compte[r.ref] = { compte: false, raison: 'réservation ' + r.statut }; return; }
+      if (r._exclu) { compte[r.ref] = { compte: false, raison: r._exclu }; return; }
+      var vide = r.personnes == null || r.personnes === '';
+      var n = Number(r.personnes) || 0;
+      somme += n;
+      termes.push((n < 0 ? '(−' + (-n) + ')' : String(n)) + (vide ? ' [vide]' : '') + (r._estime ? '*' : ''));
+      compte[r.ref] = { compte: true, raison: n + ' pers.' + (vide ? ' (vide → 0)' : '') + (r._estime ? ' (estimé)' : '') };
+    });
+    var valeur = cap - somme;
+    return {
+      valeur: valeur,
+      compte: compte,
+      detail:
+        'places libres = capacité − personnes des réservations confirmées\n' +
+        '             = ' + cap + ' − (' + (termes.join(' + ') || '0') + ')\n' +
+        '             = ' + cap + ' − ' + somme + '\n' +
+        '             = ' + valeur +
+        (termes.some(function (t) { return t.indexOf('*') >= 0; }) ? '\n(* valeur estimée par le contrôle)' : '')
+    };
+  }
+
+  function comptee(r) { return r.creneau === CRENEAU.id && r.statut === 'confirmée' && !r._exclu; }
+  function remplacer(rows, ref, modif) {
+    return rows.map(function (r) { return r.ref === ref ? Object.assign({}, r, modif) : r; });
+  }
+
+  // --- Contrôles ---------------------------------------------------------------
+  var controles = [
+    {
+      id: 'doublon-envoi',
+      type: 'doublon',
+      libelle: 'Même visiteur, même créneau, même nombre de personnes, à moins de 2 minutes d\'écart',
+      detecter: function (rows) {
+        var groupes = {}, res = [];
+        rows.filter(comptee).forEach(function (r) {
+          if (!r.email) return;
+          var k = r.email.toLowerCase() + '|' + r.personnes;
+          (groupes[k] = groupes[k] || []).push(r);
+        });
+        Object.keys(groupes).forEach(function (k) {
+          var g = groupes[k].slice().sort(function (a, b) { return a.creeLe.localeCompare(b.creeLe); });
+          for (var i = 1; i < g.length; i++) {
+            var orig = g[i - 1], dup = g[i];
+            var dt = Math.round((Date.parse(dup.creeLe) - Date.parse(orig.creeLe)) / 1000);
+            if (dt > 120) continue;
+            var n = Number(dup.personnes) || 0;
+            res.push({
+              lignes: [orig.ref, dup.ref],
+              explication:
+                orig.ref + ' et ' + dup.ref + ' ont le même e-mail (' + orig.email + '), le même créneau et le même nombre de personnes (' +
+                orig.personnes + '), et ont été créées à ' + dt + ' s d\'intervalle.' +
+                (dup.billets === 0 ? ' La billetterie n\'a émis aucun billet pour ' + dup.ref + '.' : '') +
+                ' C\'est très probablement un double envoi du formulaire : la même réservation est comptée deux fois, ce qui retire ' +
+                n + ' place' + (n > 1 ? 's' : '') + ' à tort.',
+              correction: 'Ne compter que ' + orig.ref + ' ; marquer ' + dup.ref + ' comme doublon.',
+              estimation: false,
+              corriger: function (rs) { return remplacer(rs, dup.ref, { _exclu: 'doublon de ' + orig.ref }); }
+            });
+          }
+        });
+        return res;
+      }
+    },
+    {
+      id: 'personnes-manquant',
+      type: 'manquante',
+      libelle: 'Réservation confirmée sans nombre de personnes',
+      detecter: function (rows) {
+        return rows.filter(comptee).filter(function (r) { return r.personnes == null || r.personnes === ''; }).map(function (r) {
+          var b = Number(r.billets) || 0;
+          var estime = b > 0 ? b : 1;
+          return {
+            lignes: [r.ref],
+            explication:
+              'La réservation ' + r.ref + ' (' + r.canal + ') n\'indique pas le nombre de personnes. ' +
+              'Le calcul actuel la compte pour 0 personne : le nombre de places libres affiché est donc trop optimiste.',
+            correction: b > 0
+              ? 'Estimer à ' + b + ' personne' + (b > 1 ? 's' : '') + ' d\'après les ' + b + ' billet' + (b > 1 ? 's' : '') + ' émis par la billetterie.'
+              : 'Compter au moins 1 personne (une réservation confirmée a au moins un visiteur).',
+            estimation: true,
+            corriger: function (rs) { return remplacer(rs, r.ref, { personnes: estime, _estime: true }); }
+          };
+        });
+      }
+    },
+    {
+      id: 'personnes-incoherent',
+      type: 'incoherente',
+      libelle: 'Nombre de personnes impossible (négatif, non entier ou supérieur à la capacité)',
+      detecter: function (rows) {
+        return rows.filter(comptee).filter(function (r) {
+          if (r.personnes == null || r.personnes === '') return false;
+          var n = Number(r.personnes);
+          return !Number.isInteger(n) || n < 0 || n > CRENEAU.capacite;
+        }).map(function (r) {
+          var n = Number(r.personnes);
+          var b = Number(r.billets) || 0;
+          var utiliseBillets = b > 0 && b <= CRENEAU.capacite;
+          var pourquoi = n < 0
+            ? 'Un nombre négatif est impossible : le calcul soustrait ' + n + ', ce qui crée ' + (-n) + ' place' + (-n > 1 ? 's' : '') + ' fictive' + (-n > 1 ? 's' : '') + '.'
+            : n > CRENEAU.capacite ? 'Ce nombre dépasse la capacité du créneau (' + CRENEAU.capacite + ').'
+            : 'Un nombre de personnes doit être entier.';
+          return {
+            lignes: [r.ref],
+            explication: 'La réservation ' + r.ref + ' (' + r.canal + ') indique ' + r.personnes + ' personnes. ' + pourquoi +
+              (utiliseBillets ? ' La billetterie a émis ' + b + ' billet' + (b > 1 ? 's' : '') + ' pour cette réservation.' : ''),
+            correction: utiliseBillets
+              ? 'Utiliser les ' + b + ' billets émis (erreur de saisie probable).'
+              : 'Ne pas compter cette ligne jusqu\'à vérification.',
+            estimation: true,
+            corriger: function (rs) {
+              return utiliseBillets ? remplacer(rs, r.ref, { personnes: b, _estime: true })
+                                    : remplacer(rs, r.ref, { _exclu: 'incohérence à vérifier' });
+            }
+          };
+        });
+      }
+    }
+  ];
+
+  // --- Cas à rejouer -----------------------------------------------------------
+  var LIGNE_MANQUANTE = { ref: 'R-1052', creneau: CRENEAU.id, visiteur: 'Office de tourisme', email: 'resa@office-tourisme.exemple', personnes: null, billets: 3, statut: 'confirmée', canal: 'API partenaire', creeLe: '2026-12-04T01:12:09' };
+  var LIGNE_INCOHERENTE = { ref: 'R-1053', creneau: CRENEAU.id, visiteur: 'Groupe (saisie guichet)', email: '', personnes: -2, billets: 2, statut: 'confirmée', canal: 'guichet', creeLe: '2026-12-04T02:30:55' };
+
+  var scenarios = [
+    { id: 'manquante', libelle: 'donnée manquante',
+      description: 'On ajoute une réservation reçue par l\'API d\'un partenaire, sans nombre de personnes.',
+      lignes: function (b) { return b.concat([Object.assign({}, LIGNE_MANQUANTE)]); } },
+    { id: 'incoherente', libelle: 'donnée incohérente',
+      description: 'On ajoute une réservation saisie au guichet avec « −2 personnes ».',
+      lignes: function (b) { return b.concat([Object.assign({}, LIGNE_INCOHERENTE)]); } },
+    { id: 'cumul', libelle: 'les trois anomalies ensemble',
+      description: 'Doublon, donnée manquante et donnée incohérente en même temps.',
+      lignes: function (b) { return b.concat([Object.assign({}, LIGNE_MANQUANTE), Object.assign({}, LIGNE_INCOHERENTE)]); } }
+  ];
+
+  global.ControlePlacesVisite = {
+    CRENEAU: CRENEAU,
+    RESERVATIONS: RESERVATIONS,
+    config: function (options) {
+      options = options || {};
+      return {
+        id: 'places-libres-' + CRENEAU.id,
+        titre: 'Places libres',
+        contexte: 'visite guidée du ' + CRENEAU.libelle,
+        unite: 'place',
+        unitePluriel: 'places',
+        utilisateur: options.utilisateur || '',
+        regle: 'Places libres = capacité du créneau (' + CRENEAU.capacite + ') − somme des personnes des réservations confirmées pour ce créneau. ' +
+               'Les réservations annulées ou d\'un autre créneau ne sont pas comptées.',
+        sources: 'Module Réservations (nombre de personnes, statut, créneau) · Billetterie (billets émis : utilisée uniquement par le contrôle pour estimer une valeur manquante ou incohérente).',
+        libelleReel: 'Données actuelles',
+        colonnes: [
+          { cle: 'ref', libelle: 'Réf.' },
+          { cle: 'visiteur', libelle: 'Visiteur' },
+          { cle: 'email', libelle: 'E-mail' },
+          { cle: 'personnes', libelle: 'Personnes' },
+          { cle: 'billets', libelle: 'Billets émis' },
+          { cle: 'statut', libelle: 'Statut' },
+          { cle: 'canal', libelle: 'Canal' },
+          { cle: 'creeLe', libelle: 'Créée le', format: function (v) { return v ? v.replace('T', ' ') : v; } }
+        ],
+        cleLigne: function (r) { return r.ref; },
+        lignes: options.lignes || lireReservations,
+        calculer: calculer,
+        controles: controles,
+        scenarios: scenarios,
+        onDecision: options.onDecision
+      };
+    }
+  };
+})(window);
+
+</script>
+<script>
+  (function () {
+    var M = window.ControlePlacesVisite;
+    var lignesInitiales = M.RESERVATIONS.length;
+
+    var controle = BGHControle.attacher('#places-libres', M.config({
+      utilisateur: 'Accueil du musée',
+      onDecision: function (entree) {
+        // Branchez ici votre API : fetch('/api/controle/decisions', { method: 'POST', body: JSON.stringify(entree) })
+        console.info('[BGH] décision enregistrée', entree.decision, entree.anomalie, entree.motif);
+      }
+    }));
+
+    var n = 1;
+    document.getElementById('reserver').addEventListener('click', function () {
+      M.RESERVATIONS.push({
+        ref: 'R-' + (1060 + n), creneau: M.CRENEAU.id, visiteur: 'Nouvelle réservation ' + n,
+        email: 'visiteur' + n + '@exemple.fr', personnes: 2, billets: 2, statut: 'confirmée',
+        canal: 'site web', creeLe: new Date().toISOString().slice(0, 19)
+      });
+      n++;
+      controle.rafraichir();
+    });
+
+    document.getElementById('demo-reset').addEventListener('click', function () {
+      M.RESERVATIONS.length = lignesInitiales;
+      n = 1;
+      controle.reinitialiserJournal();
+    });
+
+    window.controleBGH = controle;
+  })();
+</script>
+</body>
+</html>

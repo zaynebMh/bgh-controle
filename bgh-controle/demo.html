@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musée des réussites 2006 → 2046 · Visites guidées</title>
+<link rel="stylesheet" href="bgh-controle.css">
+<style>
+  :root {
+    --encre: #1c1b19; --papier: #f4f0e8; --carte: #fffdf9; --sable: #e7dfd0; --teal: #0e5a57; --or: #b07a1f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--encre); background: var(--papier); }
+  header.musee {
+    background: #14201f; color: #f4f0e8; padding: 1.1rem clamp(1rem, 4vw, 3rem);
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+  .marque { display: flex; flex-direction: column; }
+  .marque b { font-family: Georgia, "Times New Roman", serif; font-size: 1.35rem; font-weight: 400; letter-spacing: .01em; }
+  .marque span { font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; color: #c9b88f; }
+  nav.principale { display: flex; gap: 1.2rem; font-size: .92rem; }
+  nav.principale a { color: #e9e2d2; text-decoration: none; padding-bottom: .2rem; border-bottom: 2px solid transparent; }
+  nav.principale a[aria-current] { border-bottom-color: #c9b88f; }
+  main { max-width: 1080px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem) 3rem; }
+  .fil { font-size: .82rem; color: #6b665d; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(1.7rem, 3.5vw, 2.4rem); margin: .3rem 0 1.4rem; }
+  .visite {
+    display: grid; grid-template-columns: 1.4fr 1fr; background: var(--carte); border: 1px solid var(--sable);
+    border-radius: 16px; overflow: hidden; box-shadow: 0 2px 0 var(--sable);
+  }
+  .visite-info { padding: 1.6rem 1.8rem; }
+  .salle { display: inline-block; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--or); font-weight: 700; }
+  .visite h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 1.6rem; margin: .35rem 0 .6rem; }
+  .visite p { line-height: 1.55; margin: 0 0 1rem; color: #3d3a35; }
+  .faits { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; padding: 0; margin: 0; list-style: none; font-size: .9rem; color: #57534b; }
+  .faits b { color: var(--encre); font-weight: 600; }
+  .visite-resa { padding: 1.6rem 1.8rem; background: #f8f4ec; border-left: 1px solid var(--sable); display: flex; flex-direction: column; gap: 1rem; justify-content: center; }
+  .reserver { font: inherit; font-weight: 600; padding: .7rem 1rem; border-radius: 8px; border: 0; background: var(--encre); color: #fff; cursor: pointer; }
+  .pourquoi { margin-top: 1.6rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .pourquoi div { background: var(--carte); border: 1px solid var(--sable); border-radius: 12px; padding: 1rem 1.1rem; font-size: .9rem; line-height: 1.5; }
+  .pourquoi strong { display: block; margin-bottom: .25rem; color: var(--teal); }
+  .demo-outils {
+    margin-top: 2rem; padding: .9rem 1.1rem; border: 1px dashed #b9ae99; border-radius: 10px; font-size: .85rem; color: #57534b;
+    display: flex; gap: .6rem; align-items: center; flex-wrap: wrap;
+  }
+  .demo-outils button { font: inherit; font-size: .85rem; padding: .35rem .7rem; border-radius: 6px; border: 1px solid #b9ae99; background: #fff; cursor: pointer; }
+  @media (max-width: 760px) {
+    .visite { grid-template-columns: 1fr; }
+    .visite-resa { border-left: 0; border-top: 1px solid var(--sable); }
+    .pourquoi { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="musee">
+  <div class="marque"><span>Musée des réussites de l'Humanité</span><b>2006 → 2046</b></div>
+  <nav class="principale" aria-label="Navigation principale">
+    <a href="#">Salles</a><a href="#">Collections</a><a href="#" aria-current="page">Visites guidées</a><a href="#">Expositions</a>
+  </nav>
+</header>
+
+<main>
+  <div class="fil">Visites guidées › Salle 2031</div>
+  <h1>Réserver une visite guidée</h1>
+
+  <article class="visite">
+    <div class="visite-info">
+      <span class="salle">Salle 2031 · Santé</span>
+      <h2>L'atelier à vaccins de quartier</h2>
+      <p>De l'ARN messager de 2020 aux ateliers de quartier qui produisent un vaccin en quelques jours : une visite de 45 minutes avec une médiatrice, accessible dès 10 ans.</p>
+      <ul class="faits">
+        <li><b>Samedi 5 décembre · 15 h 00</b></li>
+        <li>Durée <b>45 min</b></li>
+        <li>Capacité <b>30 personnes</b></li>
+        <li>Accessible <b>fauteuil, boucle magnétique</b></li>
+      </ul>
+    </div>
+    <div class="visite-resa">
+      <!-- Le résultat contrôlé : le module remplace le contenu de cet élément -->
+      <div id="places-libres">Chargement…</div>
+      <button class="reserver" type="button" id="reserver">Réserver pour 2 personnes</button>
+    </div>
+  </article>
+
+  <section class="pourquoi" aria-label="Pourquoi vérifier ce chiffre">
+    <div><strong>1 · D'où vient ce chiffre ?</strong>Le bouton « Vérifier ce chiffre » montre la règle de calcul, le calcul détaillé et chaque réservation prise en compte.</div>
+    <div><strong>2 · Et si une donnée est fausse ?</strong>Rejouez un doublon, une donnée manquante ou incohérente : le résultat initial et le résultat corrigé sont comparés côte à côte.</div>
+    <div><strong>3 · Qui a décidé quoi ?</strong>Acceptez la correction ou laissez-la à vérifier, avec un motif. Chaque décision reste dans le journal.</div>
+  </section>
+
+  <div class="demo-outils">
+    <span>Outils de démonstration :</span>
+    <button type="button" id="demo-reset">Remettre la démo à zéro</button>
+    <span>Le journal est conservé dans ce navigateur.</span>
+  </div>
+</main>
+
+<script src="bgh-controle.js"></script>
+<script src="controle-places-visite.js"></script>
+<script>
+  (function () {
+    var M = window.ControlePlacesVisite;
+    var lignesInitiales = M.RESERVATIONS.length;
+
+    var controle = BGHControle.attacher('#places-libres', M.config({
+      utilisateur: 'Accueil du musée',
+      onDecision: function (entree) {
+        // Branchez ici votre API : fetch('/api/controle/decisions', { method: 'POST', body: JSON.stringify(entree) })
+        console.info('[BGH] décision enregistrée', entree.decision, entree.anomalie, entree.motif);
+      }
+    }));
+
+    var n = 1;
+    document.getElementById('reserver').addEventListener('click', function () {
+      M.RESERVATIONS.push({
+        ref: 'R-' + (1060 + n), creneau: M.CRENEAU.id, visiteur: 'Nouvelle réservation ' + n,
+        email: 'visiteur' + n + '@exemple.fr', personnes: 2, billets: 2, statut: 'confirmée',
+        canal: 'site web', creeLe: new Date().toISOString().slice(0, 19)
+      });
+      n++;
+      controle.rafraichir();
+    });
+
+    document.getElementById('demo-reset').addEventListener('click', function () {
+      M.RESERVATIONS.length = lignesInitiales;
+      n = 1;
+      controle.reinitialiserJournal();
+    });
+
+    window.controleBGH = controle;
+  })();
+</script>
+</body>
+</html>
